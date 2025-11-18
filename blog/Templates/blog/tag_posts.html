@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+
+{% block title %}Posts tagged "{{ tag.name }}" - My Learning Blog{% endblock %}
+
+{% block extra_head %}
+    <meta name="description" content="Explore all posts on {{ tag.name }}: practical tutorials, tips, and insights from my learning journey in data and web development.">
+{% endblock %}
+
+{% block content %}
+<div class="tag-page-container">
+    <header class="tag-header">
+        <h1>Posts tagged <strong>{{ tag.name }}</strong></h1>
+        <p class="tag-subtitle">Dive into {{ tag.name }} resources—tutorials, code examples, and real-world tips to level up your skills.</p>
+        <a href="{% url 'homepage' %}" class="back-btn">← Back to All Posts</a>
+    </header>
+
+    {% if page_obj %}
+        <div class="posts-grid">
+            {% for post in page_obj %}
+                <article class="post-card" itemscope itemtype="https://schema.org/BlogPosting">
+                    {% if post.featured_image %}
+                        <figure class="post-thumbnail">
+                            <a href="{{ post.get_absolute_url }}">
+                                <img src="{{ post.featured_image.url }}" 
+                                     alt="{{ post.title }} - {{ tag.name }} tagged post"
+                                     loading="lazy"
+                                     decoding="async"
+                                     itemprop="image">
+                            </a>
+                        </figure>
+                    {% endif %}
+                    
+                    <header class="post-header">
+                        <h2 itemprop="headline">
+                            <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+                        </h2>
+                        
+                        <div class="post-meta" itemprop="datePublished author">
+                            <time datetime="{{ post.published_date|date:'c' }}" class="meta-item">
+                                📅 {{ post.published_date|date:"F d, Y" }}
+                            </time>
+                            <span class="meta-item">👤 {{ post.author.username }}</span>
+                            {% if post.category %}
+                                <a href="{% url 'category_posts' slug=post.category.slug %}" 
+                                   class="meta-item">
+                                    📁 {{ post.category.name }}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </header>
+
+                    <div class="post-excerpt" itemprop="description">
+                        {{ post.content|truncatewords:30 }}
+                        {% if post.content|wordcount > 30 %}
+                            <a href="{{ post.get_absolute_url }}" class="read-more">Read more →</a>
+                        {% endif %}
+                    </div>
+                </article>
+            {% empty %}
+                <div class="no-posts">
+                    <p>No posts tagged "{{ tag.name }}" yet. <a href="{% url 'submit_post' %}">Share your insights?</a></p>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="pagination" role="navigation" aria-label="Tagged posts pagination">
+                <ul class="pagination-list">
+                    {% if page_obj.has_previous %}
+                        <li><a href="?page=1" class="page-link">&laquo; First</a></li>
+                        <li><a href="?page={{ page_obj.previous_page_number }}" class="page-link">← Prev</a></li>
+                    {% endif %}
+
+                    <li class="current-page" aria-current="page">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li><a href="?page={{ page_obj.next_page_number }}" class="page-link">Next →</a></li>
+                        <li><a href="?page={{ page_obj.paginator.num_pages }}" class="page-link">Last &raquo;</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="no-posts">
+            <p>No posts tagged "{{ tag.name }}" yet. Start the conversation!</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .tag-page-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .tag-header {
+        text-align: center;
+        background: var(--sidebar-bg);
+        padding: 32px 24px;
+        border-radius: 12px;
+        margin-bottom: 32px;
+        box-shadow: var(--shadow);
+    }
+
+    .tag-header h1 {
+        color: var(--text);
+        font-size: 2.25rem;
+        margin-bottom: 8px;
+    }
+
+    .tag-subtitle {
+        color: var(--text-light);
+        font-size: 1.1rem;
+        margin-bottom: 16px;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .back-btn {
+        display: inline-block;
+        padding: 8px 16px;
+        background: var(--accent);
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+        background: var(--accent-hover);
+    }
+
+    .posts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 24px;
+        margin-bottom: 40px;
+    }
+
+    .post-card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: var(--shadow);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .post-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .post-thumbnail {
+        margin: -24px -24px 20px -24px;
+        border-radius: 12px 12px 0 0;
+        overflow: hidden;
+    }
+
+    .post-thumbnail img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }
+
+    .post-header h2 {
+        font-size: 1.4rem;
+        margin-bottom: 12px;
+    }
+
+    .post-header h2 a {
+        color: var(--text);
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .post-header h2 a:hover {
+        color: var(--accent);
+    }
+
+    .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+        color: var(--text-light);
+        font-size: 0.9rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        text-decoration: none;
+    }
+
+    .meta-item:hover {
+        color: var(--accent);
+    }
+
+    .post-excerpt {
+        color: var(--text);
+        line-height: 1.6;
+        margin-bottom: 16px;
+    }
+
+    .read-more {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .read-more:hover {
+        text-decoration: underline;
+    }
+
+    .no-posts {
+        text-align: center;
+        padding: 60px 20px;
+        background: var(--sidebar-bg);
+        border-radius: 12px;
+        color: var(--text-light);
+    }
+
+    .no-posts a {
+        color: var(--accent);
+        text-decoration: none;
+    }
+
+    .no-posts a:hover {
+        text-decoration: underline;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-top: 40px;
+        padding: 20px;
+        background: var(--card-bg);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+    }
+
+    .pagination-list {
+        display: flex;
+        list-style: none;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .page-link {
+        padding: 8px 16px;
+        background: var(--bg);
+        color: var(--text-light);
+        text-decoration: none;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+    .page-link:hover {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+    }
+
+    .current-page {
+        padding: 8px 16px;
+        background: var(--accent);
+        color: white;
+        border-radius: 6px;
+    }
+
+    @media (max-width: 768px) {
+        .tag-page-container {
+            padding: 16px;
+        }
+
+        .tag-header {
+            padding: 24px 20px;
+        }
+
+        .tag-header h1 {
+            font-size: 1.75rem;
+        }
+
+        .posts-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .post-card {
+            padding: 20px;
+        }
+
+        .post-meta {
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+</style>
+{% endblock %}

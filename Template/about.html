@@ -1,0 +1,328 @@
+{% extends 'base.html' %}
+
+{% block title %}About Me - My Learning Blog{% endblock %}
+
+{% block extra_head %}
+    <meta name="description" content="Join Samadul's learning journey in Excel, SQL, Power Query, Python, Pandas, Streamlit, and Django. Practical tutorials and insights for data and web development beginners.">
+{% endblock %}
+
+{% block content %}
+<div class="about-container">
+    <header class="about-hero">
+        <h1>About This Blog</h1>
+        <p class="hero-subtitle">Hi! I'm <strong>Samadul</strong>, a passionate learner turning curiosity into code. This space documents my hands-on exploration of data tools and web development—sharing what works, what breaks, and how to grow as a developer.</p>
+    </header>
+
+    <section class="journey-section">
+        <h2>My Learning Journey</h2>
+        <p>
+            Started with spreadsheets and queries, now building full-stack apps. This blog is my reference library: raw notes, solved problems, and "aha" moments. It's for anyone starting out—expect simple explanations, code snippets, and zero fluff.
+        </p>
+        <ul class="journey-list">
+            <li>✅ Practice real-world tools through projects</li>
+            <li>✅ Break down complex concepts into beginner-friendly steps</li>
+            <li>✅ Track progress and reflect on challenges</li>
+            <li>✅ Inspire fellow learners to experiment without fear</li>
+        </ul>
+    </section>
+
+    <section class="topics-section" aria-labelledby="topics-heading">
+        <h2 id="topics-heading">What You'll Find Here</h2>
+        <p>From data wrangling to dynamic web apps, here's what I'm diving into. Each topic includes tutorials, tips, and code examples to help you level up.</p>
+        <div class="topics-grid">
+            <div class="topic-card">
+                <h3>📊 Excel</h3>
+                <p>Master formulas, pivot tables, and automation for everyday data magic.</p>
+                <a href="{% url 'topic_posts' topic='excel' %}" class="topic-link">Explore Excel Posts</a>
+            </div>
+            <div class="topic-card">
+                <h3>🗃️ SQL</h3>
+                <p>Query databases like a pro: joins, subqueries, and optimization basics.</p>
+                <a href="{% url 'topic_posts' topic='sql' %}" class="topic-link">Explore SQL Posts</a>
+            </div>
+            <div class="topic-card">
+                <h3>🔄 Power Query</h3>
+                <p>Transform messy data into insights—ETL without the hassle.</p>
+                <a href="{% url 'topic_posts' topic='power-query' %}" class="topic-link">Explore Power Query Posts</a>
+            </div>
+            <div class="topic-card">
+                <h3>🐍 Python</h3>
+                <p>The gateway to scripting: basics, libraries, and problem-solving scripts.</p>
+                <a href="{% url 'topic_posts' topic='python' %}" class="topic-link">Explore Python Posts</a>
+            </div>
+            <div class="topic-card">
+                <h3>📈 Pandas</h3>
+                <p>Data manipulation powerhouse: cleaning, analysis, and visualization.</p>
+                <a href="{% url 'topic_posts' topic='pandas' %}" class="topic-link">Explore Pandas Posts</a>
+            </div>
+            <div class="topic-card">
+                <h3>🌊 Streamlit</h3>
+                <p>Build interactive apps fast—no frontend fuss, just Python-powered UIs.</p>
+                <a href="{% url 'topic_posts' topic='streamlit' %}" class="topic-link">Explore Streamlit Posts</a>
+            </div>
+            <div class="topic-card">
+                <h3>🔧 Django</h3>
+                <p>Full-stack web dev: models, views, templates, and deploying your first site.</p>
+                <a href="{% url 'topic_posts' topic='django' %}" class="topic-link">Explore Django Posts</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="progress-section">
+        <h2>Progress Timeline</h2>
+        <table class="progress-table">
+            <thead>
+                <tr>
+                    <th>Topic</th>
+                    <th>Status</th>
+                    <th>Key Milestones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Excel</td>
+                    <td>Intermediate</td>
+                    <td>Advanced formulas, VBA basics</td>
+                </tr>
+                <tr>
+                    <td>SQL</td>
+                    <td>Beginner</td>
+                    <td>CRUD queries, joins</td>
+                </tr>
+                <tr>
+                    <td>Power Query</td>
+                    <td>Beginner</td>
+                    <td>Data import, transformations</td>
+                </tr>
+                <tr>
+                    <td>Python</td>
+                    <td>Intermediate</td>
+                    <td>OOP, file handling</td>
+                </tr>
+                <tr>
+                    <td>Pandas</td>
+                    <td>Beginner</td>
+                    <td>DataFrames, grouping</td>
+                </tr>
+                <tr>
+                    <td>Streamlit</td>
+                    <td>Beginner</td>
+                    <td>First dashboard app</td>
+                </tr>
+                <tr>
+                    <td>Django</td>
+                    <td>Beginner</td>
+                    <td>Blog CRUD, auth setup</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="progress-note"><em>Updated: November 17, 2025</em> | This timeline evolves as I tackle new challenges—stay tuned!</p>
+    </section>
+
+    <section class="cta-section">
+        <h2>Let's Learn Together</h2>
+        <p>Got questions? Found a better way? Drop a comment or connect on <a href="https://linkedin.com/in/samadul">LinkedIn</a>. Your feedback fuels the journey!</p>
+    </section>
+</div>
+
+<style>
+    .about-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .about-hero {
+        text-align: center;
+        background: var(--sidebar-bg);
+        padding: 40px 24px;
+        border-radius: 12px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+    }
+
+    .about-hero h1 {
+        color: var(--text);
+        font-size: 2.5rem;
+        margin-bottom: 16px;
+    }
+
+    .hero-subtitle {
+        color: var(--text-light);
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .journey-section,
+    .topics-section,
+    .progress-section,
+    .cta-section {
+        margin-bottom: 40px;
+    }
+
+    .journey-section h2,
+    .topics-section h2,
+    .progress-section h2,
+    .cta-section h2 {
+        color: var(--text);
+        margin-bottom: 16px;
+        font-size: 1.75rem;
+    }
+
+    .journey-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .journey-list li {
+        padding: 8px 0;
+        color: var(--text-light);
+        position: relative;
+        padding-left: 24px;
+    }
+
+    .journey-list li::before {
+        content: '✅';
+        position: absolute;
+        left: 0;
+    }
+
+    .topics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 24px 0;
+    }
+
+    .topic-card {
+        background: var(--card-bg);
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        transition: transform 0.2s;
+        text-align: center;
+    }
+
+    .topic-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .topic-card h3 {
+        color: var(--accent);
+        margin-bottom: 12px;
+        font-size: 1.5rem;
+    }
+
+    .topic-card p {
+        color: var(--text);
+        margin-bottom: 16px;
+        line-height: 1.5;
+    }
+
+    .topic-link {
+        display: inline-block;
+        padding: 8px 16px;
+        background: var(--accent);
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        transition: background 0.2s;
+    }
+
+    .topic-link:hover {
+        background: var(--accent-hover);
+    }
+
+    .progress-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        background: var(--card-bg);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+    }
+
+    .progress-table th,
+    .progress-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .progress-table th {
+        background: var(--sidebar-bg);
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .progress-table tr:hover {
+        background: var(--sidebar-bg);
+    }
+
+    .progress-note {
+        text-align: center;
+        color: var(--text-light);
+        font-style: italic;
+        margin-top: 12px;
+    }
+
+    .cta-section {
+        text-align: center;
+        background: var(--sidebar-bg);
+        padding: 32px;
+        border-radius: 12px;
+    }
+
+    .cta-section a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .cta-section a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .about-container {
+            padding: 16px;
+        }
+
+        .about-hero {
+            padding: 32px 20px;
+        }
+
+        .about-hero h1 {
+            font-size: 2rem;
+        }
+
+        .topics-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .progress-table {
+            font-size: 0.9rem;
+        }
+
+        .progress-table th,
+        .progress-table td {
+            padding: 8px;
+        }
+    }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,440 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up - My Learning Blog{% endblock %}
+
+{% block extra_head %}
+    <meta name="description" content="Create a free account on My Learning Blog to submit posts, join discussions, and access exclusive content. Quick and secure signup.">
+{% endblock %}
+
+{% block content %}
+<div class="register-container">
+    <header class="register-header">
+        <h2>Create an Account</h2>
+        <p class="register-subtitle">Join our community in just a minute. Start sharing your learning journey today!</p>
+    </header>
+
+    {% if form.non_field_errors %}
+        <div class="error-summary" role="alert" aria-live="assertive">
+            <ul>
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+            <p>Suggestion: Please review all fields and try again. If issues continue, ensure your details are unique.</p>
+        </div>
+    {% endif %}
+
+    <form method="post" novalidate autocomplete="on">
+        {% csrf_token %}
+        
+        <fieldset class="form-fieldset">
+            <legend class="sr-only">Account Registration</legend>
+            
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">
+                    <strong>{{ form.username.label }}</strong>
+                    {% if form.username.field.required %}<abbr title="Required" class="required">*</abbr>{% endif %}
+                </label>
+                <input type="text" 
+                       name="{{ form.username.name }}" 
+                       id="{{ form.username.id_for_label }}" 
+                       value="{{ form.username.value|default:'' }}" 
+                       placeholder="Choose a unique username (e.g., learningenthusiast)"
+                       aria-describedby="{{ form.username.id_for_label }}-help {{ form.username.id_for_label }}-error"
+                       autocomplete="username">
+                <div id="{{ form.username.id_for_label }}-help" class="help-text">
+                    3-30 characters, letters and numbers only. This will be your public display name.
+                </div>
+                {% if form.username.errors %}
+                    <div id="{{ form.username.id_for_label }}-error" class="field-errors" role="alert" aria-live="assertive">
+                        <ul>
+                            {% for error in form.username.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        <p>Suggestion: Avoid spaces or special characters; check availability.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_email">
+                    <strong>Email (optional)</strong>
+                </label>
+                <input type="email" 
+                       name="email" 
+                       id="id_email" 
+                       value="{{ request.POST.email|default:'' }}" 
+                       placeholder="your.email@example.com"
+                       aria-describedby="id_email-help id_email-error"
+                       autocomplete="email">
+                <div id="id_email-help" class="help-text">
+                    We'll use this for notifications and recovery. You can add it later in settings.
+                </div>
+                {% if form.email.errors %}
+                    <div id="id_email-error" class="field-errors" role="alert" aria-live="assertive">
+                        <ul>
+                            {% for error in form.email.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        <p>Suggestion: Verify format and ensure it's a valid address.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}">
+                    <strong>{{ form.password1.label }}</strong>
+                    {% if form.password1.field.required %}<abbr title="Required" class="required">*</abbr>{% endif %}
+                </label>
+                <input type="password" 
+                       name="{{ form.password1.name }}" 
+                       id="{{ form.password1.id_for_label }}" 
+                       placeholder="Create a strong password"
+                       aria-describedby="{{ form.password1.id_for_label }}-help {{ form.password1.id_for_label }}-error"
+                       autocomplete="new-password">
+                <div id="{{ form.password1.id_for_label }}-help" class="help-text">
+                    At least 8 characters, including uppercase, lowercase, number, and symbol for security.
+                </div>
+                {% if form.password1.errors %}
+                    <div id="{{ form.password1.id_for_label }}-error" class="field-errors" role="alert" aria-live="assertive">
+                        <ul>
+                            {% for error in form.password1.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        <p>Suggestion: Mix character types; avoid common words like 'password'.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password2.id_for_label }}">
+                    <strong>{{ form.password2.label }}</strong>
+                    {% if form.password2.field.required %}<abbr title="Required" class="required">*</abbr>{% endif %}
+                </label>
+                <input type="password" 
+                       name="{{ form.password2.name }}" 
+                       id="{{ form.password2.id_for_label }}" 
+                       placeholder="Confirm your password"
+                       aria-describedby="{{ form.password2.id_for_label }}-help {{ form.password2.id_for_label }}-error"
+                       autocomplete="new-password">
+                <div id="{{ form.password2.id_for_label }}-help" class="help-text">
+                    Re-enter to verify—no typos!
+                </div>
+                {% if form.password2.errors %}
+                    <div id="{{ form.password2.id_for_label }}-error" class="field-errors" role="alert" aria-live="assertive">
+                        <ul>
+                            {% for error in form.password2.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        <p>Suggestion: Ensure exact match; copy-paste if needed.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </fieldset>
+
+        <div class="form-actions">
+            <button type="submit" class="submit-btn">
+                <span class="btn-text">Sign Up</span>
+                <span class="btn-loading" aria-hidden="true">Creating Account...</span>
+            </button>
+        </div>
+
+        <div class="register-links">
+            <p class="login-prompt">
+                Already have an account? <a href="{% url 'login' %}" class="login-link">Log in</a>
+            </p>
+        </div>
+    </form>
+</div>
+
+<style>
+    .register-container {
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 32px 24px;
+        background: var(--card-bg);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+    }
+
+    .register-header {
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    .register-header h2 {
+        color: var(--text);
+        margin-bottom: 8px;
+        font-size: 2rem;
+        font-weight: 600;
+    }
+
+    .register-subtitle {
+        color: var(--text-light);
+        font-size: 1rem;
+    }
+
+    .error-summary {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 12px 16px;
+        border-left: 4px solid #dc2626;
+        border-radius: 0 8px 8px 0;
+        margin-bottom: 20px;
+    }
+
+    .error-summary ul {
+        margin: 0 0 4px 0;
+        padding-left: 20px;
+    }
+
+    .error-summary p {
+        margin: 4px 0 0 0;
+        font-style: italic;
+        color: #991b1b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .error-summary {
+            background: #7f1d1d;
+            color: #fca5a5;
+            border-left-color: #fca5a5;
+        }
+
+        .error-summary p {
+            color: #fecaca;
+        }
+    }
+
+    .form-fieldset {
+        border: none;
+        margin: 0 0 20px 0;
+        padding: 0;
+    }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text);
+        font-weight: 500;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="password"] {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 1rem;
+        background: var(--bg);
+        color: var(--text);
+        transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+        font-family: inherit;
+        box-sizing: border-box;
+    }
+
+    .form-group input[type="text"]:focus,
+    .form-group input[type="email"]:focus,
+    .form-group input[type="password"]:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .required {
+        color: var(--success);
+        text-decoration: none;
+        border: 0;
+    }
+
+    .help-text {
+        display: block;
+        margin-top: 6px;
+        color: var(--text-light);
+        font-size: 0.875rem;
+    }
+
+    .field-errors {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 8px 12px;
+        border-left: 4px solid #dc2626;
+        border-radius: 0 6px 6px 0;
+        margin-top: 4px;
+        font-size: 0.875rem;
+    }
+
+    .field-errors ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    .field-errors p {
+        margin-top: 2px;
+        font-style: italic;
+        color: #991b1b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .field-errors {
+            background: #7f1d1d;
+            color: #fca5a5;
+            border-left-color: #fca5a5;
+        }
+
+        .field-errors p {
+            color: #fecaca;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="password"] {
+            background: var(--card-bg);
+        }
+    }
+
+    .form-actions {
+        margin-bottom: 16px;
+    }
+
+    .submit-btn {
+        width: 100%;
+        position: relative;
+        padding: 12px 20px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+    .submit-btn:hover,
+    .submit-btn:focus {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+
+    .btn-loading {
+        display: none;
+    }
+
+    .submit-btn.loading .btn-text {
+        display: none;
+    }
+
+    .submit-btn.loading .btn-loading {
+        display: inline;
+    }
+
+    .register-links {
+        text-align: center;
+    }
+
+    .login-prompt {
+        color: var(--text-light);
+        font-size: 0.875rem;
+        margin: 0;
+    }
+
+    .login-link {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s;
+    }
+
+    .login-link:hover,
+    .login-link:focus {
+        color: var(--accent-hover);
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .register-container {
+            margin: 0 16px;
+            padding: 24px 20px;
+        }
+
+        .register-header h2 {
+            font-size: 1.75rem;
+        }
+    }
+
+    /* Subtle neumorphic effect for form groups */
+    @supports (box-shadow: inset 0 2px 4px rgba(0,0,0,0.1)) {
+        .form-group {
+            background: var(--bg);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .form-group {
+                box-shadow: inset 0 2px 4px rgba(255,255,255,0.05), 0 1px 3px rgba(0,0,0,0.3);
+            }
+        }
+    }
+</style>
+
+<script>
+    // Progressive enhancement: Loading state and keyboard navigation
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        const submitBtn = document.querySelector('.submit-btn');
+
+        form.addEventListener('submit', function() {
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+        });
+
+        // Keyboard trap prevention
+        const focusableElements = 'input, button, [href], [tabindex]:not([tabindex="-1"])';
+        const focusables = form.querySelectorAll(focusableElements);
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        form.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

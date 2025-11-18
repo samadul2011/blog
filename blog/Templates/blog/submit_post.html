@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit a Post - My Learning Blog{% endblock %}
+
+{% block extra_head %}
+    <meta name="description" content="Share your knowledge by submitting a new post for admin review on My Learning Blog.">
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <header class="form-header">
+        <h2>Submit a Post</h2>
+        <p class="form-subtitle">Your post will be reviewed by an admin before publishing.</p>
+    </header>
+
+    {{ form.media }}  <!-- Loads CKEditor JS/CSS for rich text -->
+
+    {% if form.non_field_errors %}
+        <div class="error-summary" role="alert">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="{{ form.title.id_for_label }}">
+                <strong>{{ form.title.label }}</strong>
+                {% if form.title.field.required %}<span class="required">*</span>{% endif %}
+            </label>
+            {{ form.title }}
+            {% if form.title.errors %}
+                <div class="field-errors" role="alert">
+                    {{ form.title.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.category.id_for_label }}">
+                <strong>{{ form.category.label }}</strong>
+                {% if form.category.field.required %}<span class="required">*</span>{% endif %}
+            </label>
+            {{ form.category }}
+            {% if form.category.errors %}
+                <div class="field-errors" role="alert">
+                    {{ form.category.errors }}
+                </div>
+            {% endif %}
+        </div>
+            <!-- In the Content section -->
+            <div class="form-group">
+                {{ form.content.label_tag }}
+                <div class="ckeditor-large-box">  <!-- No inline styles needed now -->
+                    {{ form.content }}
+                </div>
+                {% if form.content.errors %}{{ form.content.errors }}{% endif %}
+                <small class="text-muted">Use the toolbar to format text, add lists, links, and insert images.</small>
+            </div>
+        <div class="form-group">
+            <label for="{{ form.tags.id_for_label }}">
+                <strong>{{ form.tags.label }}</strong>
+            </label>
+            {{ form.tags }}
+            {% if form.tags.errors %}
+                <div class="field-errors" role="alert">
+                    {{ form.tags.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.featured_image.id_for_label }}">
+                <strong>{{ form.featured_image.label }}</strong>
+            </label>
+            {{ form.featured_image }}
+            {% if form.featured_image.errors %}
+                <div class="field-errors" role="alert">
+                    {{ form.featured_image.errors }}
+                </div>
+            {% endif %}
+            <small class="help-text">Optional: Upload a high-quality image (max 5MB).</small>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.content.id_for_label }}">
+                <strong>{{ form.content.label }}</strong>
+                {% if form.content.field.required %}<span class="required">*</span>{% endif %}
+            </label>
+            <!-- Use shared large editor box styles from base.html -->
+            <div class="ckeditor-large-box">
+                {{ form.content }}
+            </div>
+            {% if form.content.errors %}
+                <div class="field-errors" role="alert">
+                    {{ form.content.errors }}
+                </div>
+            {% endif %}
+            <small class="help-text">Use the toolbar above to format text, add bold/italic, lists, links, and insert images.</small>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="submit-btn">
+                Submit for Review
+            </button>
+            <a href="{% url 'homepage' %}" class="cancel-btn">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<!-- Optional: CKEditor JS Config for Internal Resizing -->
+<script>
+    if (typeof CKEDITOR !== 'undefined') {
+        CKEDITOR.on('instanceReady', function(evt) {
+            evt.editor.resize('100%', 600, true);  // Full width, 600px height
+        });
+    }
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof CKEDITOR !== 'undefined') {
+            CKEDITOR.on('instanceReady', function(evt) {
+                evt.editor.resize('100%', 600, true);
+            });
+        }
+    });
+</script>
+<style>
+    .form-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 32px 20px;
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+
+    .form-header h2 {
+        color: var(--text);
+        margin-bottom: 8px;
+        font-size: 2rem;
+        font-weight: 600;
+    }
+
+    .form-subtitle {
+        color: var(--text-light);
+        font-size: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text);
+        font-weight: 500;
+    }
+
+    .form-group input[type="text"],
+    .form-group select {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 1rem;
+        background: var(--bg);
+        color: var(--text);
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input[type="text"]:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    /* CKEditor is wrapped by .ckeditor-large-box via base.html */
+
+    .form-group input[type="file"] {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+    }
+
+    .required {
+        color: var(--success);
+    }
+
+    .help-text {
+        display: block;
+        margin-top: 4px;
+        color: var(--text-light);
+        font-size: 0.875rem;
+    }
+
+    .error-summary,
+    .field-errors {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        border: 1px solid #fecaca;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .error-summary,
+        .field-errors {
+            background: #7f1d1d;
+            color: #fca5a5;
+            border-color: #991b1b;
+        }
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        margin-top: 32px;
+    }
+
+    .submit-btn {
+        padding: 12px 24px;
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .submit-btn:hover,
+    .submit-btn:focus {
+        background: var(--accent-hover);
+        box-shadow: var(--shadow);
+    }
+
+    .cancel-btn {
+        padding: 12px 24px;
+        color: var(--text-light);
+        text-decoration: none;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        transition: all 0.2s;
+        font-weight: 500;
+    }
+
+    .cancel-btn:hover,
+    .cancel-btn:focus {
+        background: var(--sidebar-bg);
+        color: var(--accent);
+        border-color: var(--accent);
+    }
+
+    @media (max-width: 768px) {
+        .form-container {
+            padding: 20px 16px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .submit-btn,
+        .cancel-btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}

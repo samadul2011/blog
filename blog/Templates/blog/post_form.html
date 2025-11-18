@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if form.instance.pk %}Edit: {{ form.instance.title }}{% else %}New Post{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>{% if form.instance.pk %}Edit Post{% else %}Create New Post{% endif %}</h1>
+    {{ form.media }}  <!-- Essential: Loads CKEditor JS/CSS -->
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Title -->
+        <div class="mb-3">
+            {{ form.title.label_tag }}
+            {{ form.title }}
+            {{ form.title.errors }}
+        </div>
+
+        <!-- Category -->
+        <div class="mb-3">
+            {{ form.category.label_tag }}
+            {{ form.category }}
+            {{ form.category.errors }}
+        </div>
+
+        <!-- Tags -->
+        <div class="mb-3">
+            {{ form.tags.label_tag }}
+            {{ form.tags }}
+            {{ form.tags.errors }}
+        </div>
+
+        <!-- Featured Image -->
+        <div class="mb-3">
+            {{ form.featured_image.label_tag }}
+            {{ form.featured_image }}
+            {% if form.featured_image.help_text %}
+                <small class="form-text text-muted">{{ form.featured_image.help_text }}</small>
+            {% endif %}
+            {{ form.featured_image.errors }}
+        </div>
+
+        <!-- Content: Clean Large Wrapper (No Duplicates) -->
+        <div class="mb-3">
+            {{ form.content.label_tag }}
+            <div class="ckeditor-large-box">
+                {{ form.content }}
+            </div>
+            {% if form.content.errors %}{{ form.content.errors }}{% endif %}
+            <small class="text-muted">Use the toolbar to format text, add lists, links, and insert images.</small>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">{% if form.instance.pk %}Update{% else %}Publish{% endif %}</button>
+        <a href="{% url 'post_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+<!-- Enhanced JS: Resize & Focus CKEditor with Better Sizing -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof CKEDITOR !== 'undefined') {
+            CKEDITOR.on('instanceReady', function(evt) {
+                var editor = evt.editor;
+                
+                // Force much larger dimensions
+                editor.resize('100%', 700);
+                
+                // Set the editable area height
+                var editable = editor.editable();
+                if (editable && editable.$) {
+                    editable.$.style.minHeight = '650px';
+                    editable.$.style.height = '650px';
+                }
+                
+                // Also try to set via iframe if it exists
+                setTimeout(function() {
+                    var iframe = document.querySelector('.cke_contents iframe');
+                    if (iframe) {
+                        iframe.style.height = '650px';
+                        iframe.style.minHeight = '650px';
+                    }
+                }, 100);
+                
+                editor.focus();
+            });
+            
+            // Re-focus on wrapper click
+            var wrapper = document.querySelector('.ckeditor-large-box');
+            if (wrapper) {
+                wrapper.addEventListener('click', function() {
+                    if (CKEDITOR.instances.id_content) {
+                        CKEDITOR.instances.id_content.focus();
+                    }
+                });
+            }
+        } else {
+            console.warn('CKEditor not loaded - check static files.');
+        }
+    });
+</script>
+
+<style>
+    /* Force CKEditor to display large */
+    .ckeditor-large-box {
+        min-height: 800px !important;
+        height: 800px !important;
+    }
+    
+    /* Target all CKEditor components */
+    .cke {
+        height: 750px !important;
+    }
+    
+    .cke_inner {
+        height: 720px !important;
+    }
+    
+    .cke_contents {
+        height: 650px !important;
+        min-height: 650px !important;
+    }
+    
+    /* The actual editable iframe */
+    .cke_contents iframe {
+        height: 650px !important;
+        min-height: 650px !important;
+    }
+    
+    /* Fallback for textarea before CKEditor loads */
+    .ckeditor-large-box textarea {
+        min-height: 700px !important;
+        height: 700px !important;
+        width: 100% !important;
+    }
+    
+    /* Ensure the editable area inside iframe is tall */
+    .cke_editable {
+        min-height: 600px !important;
+    }
+</style>
+{% endblock %}

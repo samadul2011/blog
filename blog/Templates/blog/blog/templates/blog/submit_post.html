@@ -1,0 +1,416 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit a Post - My Learning Blog{% endblock %}
+
+{% block extra_head %}
+    <meta name="description" content="Submit a new post to My Learning Blog for admin review. Ensure your content is engaging and follows our guidelines for categories, tags, and images.">
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <header class="form-header">
+        <h2>Submit a Post</h2>
+        <p class="form-subtitle">Your post will be reviewed by an admin before publishing. Please provide complete details for faster approval.</p>
+    </header>
+
+    {% if form.non_field_errors %}
+        <div class="error-summary" role="alert" aria-live="polite">
+            <ul>
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" novalidate autocomplete="on">
+        {% csrf_token %}
+        
+        <fieldset class="form-fieldset">
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">
+                    <strong>{{ form.title.label }}</strong>
+                    {% if form.title.field.required %}<abbr title="Required" class="required">*</abbr>{% endif %}
+                </label>
+                <input type="text" 
+                       name="{{ form.title.name }}" 
+                       id="{{ form.title.id_for_label }}" 
+                       value="{{ form.title.value|default:'' }}" 
+                       placeholder="Enter a compelling post title (e.g., 'Exploring AI Trends in 2025')"
+                       aria-describedby="{{ form.title.id_for_label }}-help {{ form.title.id_for_label }}-error"
+                       autocomplete="off">
+                <div id="{{ form.title.id_for_label }}-help" class="help-text">
+                    Keep it under 100 characters for better SEO.
+                </div>
+                {% if form.title.errors %}
+                    <div id="{{ form.title.id_for_label }}-error" class="field-errors" role="alert" aria-live="assertive">
+                        <ul>
+                            {% for error in form.title.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        <p>Suggestion: Ensure the title is unique and descriptive to avoid duplicates.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.category.id_for_label }}">
+                    <strong>{{ form.category.label }}</strong>
+                    {% if form.category.field.required %}<abbr title="Required" class="required">*</abbr>{% endif %}
+                </label>
+                {{ form.category }}
+                <div id="{{ form.category.id_for_label }}-help" class="help-text">
+                    Select a category to help users find your post.
+                </div>
+                {% if form.category.errors %}
+                    <div id="{{ form.category.id_for_label }}-error" class="field-errors" role="alert" aria-live="assertive">
+                        <ul>
+                            {% for error in form.category.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        <p>Suggestion: Choose from available options or contact admin to add a new category.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.tags.id_for_label }}">
+                    <strong>{{ form.tags.label }}</strong>
+                </label>
+                {{ form.tags }}
+                <div id="{{ form.tags.id_for_label }}-help" class="help-text">
+                    Add up to 5 relevant tags, separated by commas (e.g., AI, 2025, tutorial).
+                </div>
+                {% if form.tags.errors %}
+                    <div id="{{ form.tags.id_for_label }}-error" class="field-errors" role="alert" aria-live="assertive">
+                        <ul>
+                            {% for error in form.tags.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        <p>Suggestion: Use descriptive, lowercase tags without spaces.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.featured_image.id_for_label }}">
+                    <strong>{{ form.featured_image.label }}</strong>
+                </label>
+                {{ form.featured_image }}
+                <div id="{{ form.featured_image.id_for_label }}-help" class="help-text">
+                    Optional: Upload a high-resolution image (max 5MB, recommended 1200x630px for previews).
+                </div>
+                {% if form.featured_image.errors %}
+                    <div id="{{ form.featured_image.id_for_label }}-error" class="field-errors" role="alert" aria-live="assertive">
+                        <ul>
+                            {% for error in form.featured_image.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        <p>Suggestion: Check file format (JPG, PNG) and size before retrying.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.content.id_for_label }}">
+                    <strong>{{ form.content.label }}</strong>
+                    {% if form.content.field.required %}<abbr title="Required" class="required">*</abbr>{% endif %}
+                </label>
+                {{ form.content }}
+                <div id="{{ form.content.id_for_label }}-help" class="help-text">
+                    Write in Markdown or plain text. Aim for 500+ words with headings and lists for readability.
+                </div>
+                {% if form.content.errors %}
+                    <div id="{{ form.content.id_for_label }}-error" class="field-errors" role="alert" aria-live="assertive">
+                        <ul>
+                            {% for error in form.content.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        <p>Suggestion: Verify content length and remove any restricted media.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </fieldset>
+
+        <div class="form-actions">
+            <button type="submit" class="submit-btn">
+                <span class="btn-text">Submit for Review</span>
+                <span class="btn-loading" aria-hidden="true">Submitting...</span>
+            </button>
+            <a href="{% url 'homepage' %}" class="cancel-btn" aria-label="Cancel and return to homepage">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .form-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 32px 20px;
+        background: var(--card-bg);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+
+    .form-header h2 {
+        color: var(--text);
+        margin-bottom: 8px;
+        font-size: 2rem;
+        font-weight: 600;
+    }
+
+    .form-subtitle {
+        color: var(--text-light);
+        font-size: 1rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .form-fieldset {
+        border: none;
+        margin: 0 0 32px 0;
+        padding: 0;
+    }
+
+    .form-group {
+        margin-bottom: 28px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text);
+        font-weight: 500;
+    }
+
+    .form-group input[type="text"],
+    .form-group select,
+    .form-group textarea,
+    .form-group input[type="file"] {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 1rem;
+        background: var(--bg);
+        color: var(--text);
+        transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+        font-family: inherit;
+    }
+
+    .form-group input[type="text"]:focus,
+    .form-group select:focus,
+    .form-group textarea:focus,
+    .form-group input[type="file"]:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .form-group textarea {
+        min-height: 250px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    .form-group input[type="file"] {
+        padding: 10px;
+        background: var(--sidebar-bg);
+    }
+
+    .required {
+        color: var(--success);
+        text-decoration: none;
+        border: 0;
+    }
+
+    .help-text {
+        display: block;
+        margin-top: 6px;
+        color: var(--text-light);
+        font-size: 0.875rem;
+    }
+
+    .error-summary,
+    .field-errors {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 12px 16px;
+        border-left: 4px solid #dc2626;
+        border-radius: 0 8px 8px 0;
+        margin: -12px 0 16px 0;
+    }
+
+    .error-summary ul,
+    .field-errors ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    .field-errors p {
+        margin-top: 4px;
+        font-style: italic;
+        color: #991b1b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .error-summary,
+        .field-errors {
+            background: #7f1d1d;
+            color: #fca5a5;
+            border-left-color: #fca5a5;
+        }
+
+        .field-errors p {
+            color: #fecaca;
+        }
+
+        .form-group input[type="text"],
+        .form-group select,
+        .form-group textarea,
+        .form-group input[type="file"] {
+            background: var(--card-bg);
+        }
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        margin-top: 24px;
+    }
+
+    .submit-btn {
+        position: relative;
+        padding: 12px 28px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+    .submit-btn:hover,
+    .submit-btn:focus {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+
+    .btn-loading {
+        display: none;
+    }
+
+    .submit-btn.loading .btn-text {
+        display: none;
+    }
+
+    .submit-btn.loading .btn-loading {
+        display: inline;
+    }
+
+    .cancel-btn {
+        padding: 12px 28px;
+        color: var(--text-light);
+        text-decoration: none;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .cancel-btn:hover,
+    .cancel-btn:focus {
+        background: var(--sidebar-bg);
+        color: var(--accent);
+        border-color: var(--accent);
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 768px) {
+        .form-container {
+            padding: 24px 16px;
+            margin: 0 8px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .submit-btn,
+        .cancel-btn {
+            width: 100%;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+    }
+
+    /* Neumorphic subtle effect for form groups */
+    @supports (box-shadow: inset 0 2px 4px rgba(0,0,0,0.1)) {
+        .form-group {
+            background: var(--bg);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .form-group {
+                box-shadow: inset 0 2px 4px rgba(255,255,255,0.05), 0 1px 3px rgba(0,0,0,0.3);
+            }
+        }
+    }
+</style>
+
+<script>
+    // Basic client-side validation and loading state (micro-interaction)
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        const submitBtn = document.querySelector('.submit-btn');
+
+        form.addEventListener('submit', function() {
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+        });
+
+        // Keyboard trap prevention
+        const focusableElements = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+        const firstFocusable = form.querySelector(focusableElements);
+        const lastFocusable = form.querySelectorAll(focusableElements)[form.querySelectorAll(focusableElements).length - 1];
+
+        form.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab' && e.shiftKey) {
+                if (document.activeElement === firstFocusable) {
+                    e.preventDefault();
+                    lastFocusable.focus();
+                }
+            } else if (e.key === 'Tab' && document.activeElement === lastFocusable) {
+                e.preventDefault();
+                firstFocusable.focus();
+            }
+        });
+    });
+</script>
+{% endblock %}

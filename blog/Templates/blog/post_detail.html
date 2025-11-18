@@ -1,0 +1,638 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} - My Learning Blog{% endblock %}
+
+{% block extra_head %}
+    <meta name="description" content="{{ post.excerpt|default:post.content|truncatewords:30 }}">
+    <meta property="og:title" content="{{ post.title }}">
+    <meta property="og:description" content="{{ post.excerpt|default:post.content|truncatewords:30 }}">
+    <meta property="og:image" content="{% if post.featured_image %}{{ post.featured_image.url }}{% endif %}">
+    <meta property="og:type" content="article">
+{% endblock %}
+
+{% block content %}
+<div class="post-detail-container">
+    <main class="post-main">
+        <article class="post-article">
+            <header class="post-header">
+                <h1>{{ post.title }}</h1>
+                {% if post.featured_image %}
+                    <figure class="featured-image">
+                        <img src="{{ post.featured_image.url }}" 
+                             alt="Featured image for {{ post.title }}"
+                             loading="lazy"
+                             decoding="async">
+                        <figcaption class="sr-only">Image accompanying {{ post.title }}</figcaption>
+                    </figure>
+                {% endif %}
+                
+                <div class="post-meta">
+                    <time datetime="{{ post.published_date|date:'c' }}" class="meta-item icon-date">
+                        📅 {{ post.published_date|date:"F d, Y" }}
+                    </time>
+                    <address class="meta-item icon-author">
+                        👤 by {{ post.author.username }}
+                    </address>
+                    {% if post.category %}
+                        <a href="{% url 'category_posts' slug=post.category.slug %}" 
+                           class="meta-item icon-category">{{ post.category.name }}</a>
+                    {% endif %}
+                </div>
+            </header>
+
+            <div class="post-content">
+                {{ post.content|linebreaks }}
+            </div>
+
+            {% if post.tags.all %}
+                <footer class="post-tags">
+                    <strong>🏷️ Tags:</strong>
+                    {% for tag in post.tags.all %}
+                        <a href="{% url 'tag_posts' slug=tag.slug %}" class="tag">{{ tag.name }}</a>
+                    {% endfor %}
+                </footer>
+            {% endif %}
+        </article>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message-banner" role="alert" aria-live="polite">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Comments Section -->
+        <section class="comments-section" aria-labelledby="comments-heading">
+            <h2 id="comments-heading">Comments ({{ post.comments.count }})</h2>
+
+            {% if post.comments.exists %}
+                <ol class="comments-list" reversed>
+                    {% for comment in post.comments.all %}
+                        <li class="comment-item" id="comment-{{ comment.id }}">
+                            <div class="comment-header">
+                                <strong class="comment-author">{{ comment.author.username }}</strong>
+                                <time datetime="{{ comment.created_at|date:'c' }}" class="comment-date">
+                                    {{ comment.created_at|date:"F d, Y \a\t g:i A" }}
+                                </time>
+                            </div>
+                            <div class="comment-content">
+                                {{ comment.content|linebreaks }}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <p class="no-comments">No comments yet. Be the first to share your thoughts!</p>
+            {% endif %}
+
+            <!-- Comment Form -->
+            {% if user.is_authenticated %}
+                <form method="post" class="comment-form" novalidate autocomplete="on">
+                    {% csrf_token %}
+                    <fieldset>
+                        <legend class="sr-only">Add a comment</legend>
+                        <div class="form-group">
+                            <label for="{{ form.content.id_for_label }}">
+                                <strong>Your Comment</strong>
+                                {% if form.content.field.required %}<abbr title="Required" class="required">*</abbr>{% endif %}
+                            </label>
+                            {{ form.content }}
+                            <div id="{{ form.content.id_for_label }}-help" class="help-text">
+                                Share your insights—keep it respectful and on-topic (max 1000 characters).
+                            </div>
+                            {% if form.content.errors %}
+                                <div id="{{ form.content.id_for_label }}-error" class="field-errors" role="alert" aria-live="assertive">
+                                    <ul>
+                                        {% for error in form.content.errors %}
+                                            <li>{{ error }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                    <p>Suggestion: Ensure your comment is at least 10 characters and free of spam.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn">
+                                <span class="btn-text">Post Comment</span>
+                                <span class="btn-loading" aria-hidden="true">Posting...</span>
+                            </button>
+                        </div>
+                    </fieldset>
+                </form>
+            {% else %}
+                <div class="auth-prompt">
+                    <p>You must be <a href="{% url 'login' %}?next={{ request.path|urlencode }}">logged in</a> to post a comment.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <nav class="post-navigation">
+            <a href="{% url 'homepage' %}" class="back-link">← Back to Home</a>
+        </nav>
+    </main>
+
+    <aside class="post-sidebar">
+        <section class="related-section">
+            <h3>Related Posts</h3>
+            <ul class="related-list">
+                {% for related in related_posts %}
+                    <li><a href="{% url 'post_detail' slug=related.slug %}">{{ related.title }}</a></li>
+                {% empty %}
+                    <li><em>Explore more categories for recommendations.</em></li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section class="share-section">
+            <h3>Share This Post</h3>
+            <div class="share-buttons">
+                <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ post.title }}" 
+                   class="share-btn twitter" aria-label="Share on X (Twitter)">📱 X</a>
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" 
+                   class="share-btn facebook" aria-label="Share on Facebook">📘 Facebook</a>
+                <a href="mailto:?subject={{ post.title }}&body={{ request.build_absolute_uri }}" 
+                   class="share-btn email" aria-label="Share via Email">✉️ Email</a>
+            </div>
+        </section>
+    </aside>
+</div>
+
+<style>
+    .post-detail-container {
+        display: grid;
+        grid-template-columns: 1fr 280px;
+        gap: 40px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .post-main {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .post-article {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: var(--shadow);
+        margin-bottom: 32px;
+    }
+
+    .post-header h1 {
+        color: var(--text);
+        margin-bottom: 16px;
+        font-size: 2.5rem;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .featured-image {
+        margin: 24px 0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+    }
+
+    .featured-image img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin: 20px 0;
+        color: var(--text-light);
+        font-size: 0.95rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .meta-item:hover,
+    .meta-item:focus {
+        color: var(--accent);
+    }
+
+    .icon-category {
+        color: var(--success);
+    }
+
+    .post-content {
+        color: var(--text);
+        line-height: 1.8;
+        font-size: 1.1rem;
+        margin: 32px 0;
+    }
+
+    .post-content p {
+        margin-bottom: 16px;
+    }
+
+    .post-tags {
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+    }
+
+    .message-banner {
+        background: #dcfce7;
+        color: #166534;
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin: 16px 0;
+        border-left: 4px solid var(--success);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .message-banner {
+            background: #064e3b;
+            color: #d1fae5;
+            border-left-color: #34d399;
+        }
+    }
+
+    .comments-section {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: var(--shadow);
+        margin-bottom: 32px;
+    }
+
+    .comments-section h2 {
+        color: var(--text);
+        margin-bottom: 24px;
+        font-size: 1.75rem;
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 12px;
+    }
+
+    .comments-list {
+        list-style: none;
+        margin: 0 0 32px 0;
+        padding: 0;
+    }
+
+    .comment-item {
+        background: var(--sidebar-bg);
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 16px;
+        border-left: 3px solid var(--accent);
+    }
+
+    .comment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .comment-author {
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .comment-date {
+        color: var(--text-light);
+        font-size: 0.85rem;
+    }
+
+    .comment-content {
+        color: var(--text);
+        line-height: 1.6;
+    }
+
+    .no-comments {
+        text-align: center;
+        color: var(--text-light);
+        font-style: italic;
+        padding: 40px 20px;
+        background: var(--sidebar-bg);
+        border-radius: 10px;
+    }
+
+    .comment-form {
+        background: var(--bg);
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .comment-form .form-group {
+        margin-bottom: 20px;
+    }
+
+    .comment-form label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text);
+        font-weight: 500;
+    }
+
+    .comment-form textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 12px 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 1rem;
+        background: var(--bg);
+        color: var(--text);
+        resize: vertical;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        font-family: inherit;
+    }
+
+    .comment-form textarea:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .comment-form .help-text {
+        color: var(--text-light);
+        font-size: 0.875rem;
+        margin-top: 6px;
+    }
+
+    .field-errors {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 8px 12px;
+        border-left: 4px solid #dc2626;
+        border-radius: 0 6px 6px 0;
+        margin-top: 4px;
+    }
+
+    .field-errors ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    .field-errors p {
+        margin-top: 2px;
+        font-style: italic;
+        color: #991b1b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .field-errors {
+            background: #7f1d1d;
+            color: #fca5a5;
+            border-left-color: #fca5a5;
+        }
+
+        .field-errors p {
+            color: #fecaca;
+        }
+
+        .comment-form textarea {
+            background: var(--card-bg);
+        }
+    }
+
+    .comment-form .form-actions {
+        text-align: right;
+    }
+
+    .submit-btn {
+        padding: 10px 24px;
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover,
+    .submit-btn:focus {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+    }
+
+    .btn-loading {
+        display: none;
+    }
+
+    .submit-btn.loading .btn-text {
+        display: none;
+    }
+
+    .submit-btn.loading .btn-loading {
+        display: inline;
+    }
+
+    .auth-prompt {
+        background: #f0f9ff;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        margin-top: 24px;
+    }
+
+    .auth-prompt a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .auth-prompt a:hover {
+        text-decoration: underline;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .auth-prompt {
+            background: #0e7490;
+            color: #e0f2fe;
+        }
+    }
+
+    .post-navigation {
+        text-align: center;
+        margin-top: 32px;
+    }
+
+    .back-link {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s;
+    }
+
+    .back-link:hover,
+    .back-link:focus {
+        color: var(--accent-hover);
+        text-decoration: underline;
+    }
+
+    .post-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+    }
+
+    .post-sidebar section {
+        background: var(--sidebar-bg);
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+    }
+
+    .post-sidebar h3 {
+        color: var(--text);
+        margin-bottom: 16px;
+        font-size: 1.1rem;
+    }
+
+    .related-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .related-list li {
+        margin-bottom: 12px;
+    }
+
+    .related-list a {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.95rem;
+        transition: color 0.2s;
+    }
+
+    .related-list a:hover,
+    .related-list a:focus {
+        color: var(--accent);
+    }
+
+    .share-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .share-btn {
+        padding: 8px 16px;
+        background: var(--accent);
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        transition: background 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .share-btn:hover,
+    .share-btn:focus {
+        background: var(--accent-hover);
+    }
+
+    .twitter { background: #1da1f2; }
+    .facebook { background: #1877f2; }
+    .email { background: #6c757d; }
+
+    @media (max-width: 768px) {
+        .post-detail-container {
+            grid-template-columns: 1fr;
+            gap: 24px;
+            padding: 16px;
+        }
+
+        .post-article {
+            padding: 20px;
+        }
+
+        .post-header h1 {
+            font-size: 2rem;
+        }
+
+        .post-meta {
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .comments-section {
+            padding: 20px;
+        }
+
+        .share-buttons {
+            justify-content: center;
+        }
+
+        .post-sidebar section {
+            padding: 20px;
+        }
+    }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .required {
+        color: var(--success);
+        text-decoration: none;
+        border: 0;
+    }
+</style>
+
+<script>
+    // Progressive enhancement for comment form
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('.comment-form');
+        const submitBtn = document.querySelector('.submit-btn');
+
+        if (form && submitBtn) {
+            form.addEventListener('submit', function() {
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+            });
+
+            // Character counter
+            const textarea = form.querySelector('textarea');
+            if (textarea) {
+                const maxLength = 1000;
+                const helpText = document.getElementById(textarea.id + '-help');
+                textarea.addEventListener('input', function() {
+                    const remaining = maxLength - this.value.length;
+                    helpText.textContent = remaining > 0 
+                        ? `Share your insights—keep it respectful and on-topic (max ${maxLength} characters).`
+                        : 'Maximum length reached.';
+                    if (remaining < 0) {
+                        helpText.style.color = 'var(--accent)';
+                    } else {
+                        helpText.style.color = 'var(--text-light)';
+                    }
+                });
+            }
+        }
+    });
+</script>
+{% endblock %}

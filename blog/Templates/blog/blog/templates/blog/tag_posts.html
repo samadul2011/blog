@@ -1,0 +1,39 @@
+<!-- blog/templates/blog/tag_posts.html -->
+{% extends 'base.html' %}
+
+{% block title %}Posts tagged "{{ tag.name }}"{% endblock %}
+
+{% block content %}
+<h1>Posts tagged <strong>{{ tag.name }}</strong></h1>
+<p><a href="{% url 'homepage' %}">&larr; Back to All Posts</a></p>
+
+{% for post in page_obj %}
+<div class="post" style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #eee;">
+    <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+    <div style="color: #7f8c8d; font-size: 0.9em;">
+        Published on {{ post.published_date|date:"F d, Y" }}
+        {% if post.category %}
+            in <a href="{% url 'category_posts' slug=post.category.slug %}">{{ post.category.name }}</a>
+        {% endif %}
+    </div>
+    <p>{{ post.content|truncatewords:30 }}</p>
+</div>
+{% empty %}
+<p>No posts tagged "{{ tag.name }}" yet.</p>
+{% endfor %}
+
+<!-- Pagination -->
+<div style="margin-top: 20px; text-align: center;">
+    {% if page_obj.has_previous %}
+        <a href="?page=1">&laquo; First</a>
+        <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+    {% endif %}
+
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">Next</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+    {% endif %}
+</div>
+{% endblock %}

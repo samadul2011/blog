@@ -1,0 +1,606 @@
+<!-- Upgraded Template/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}My Learning Blog{% endblock %}</title>
+    {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --card-bg: #ffffff;
+            --sidebar-bg: #f9fafb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f172a;
+                --text: #f1f5f9;
+                --text-light: #cbd5e1;
+                --border: #334155;
+                --accent: #60a5fa;
+                --accent-hover: #3b82f6;
+                --success: #34d399;
+                --card-bg: #1e293b;
+                --sidebar-bg: #0f172a;
+                --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Header & Nav Styles */
+        .title-search {  
+            display: flex;  
+            justify-content: space-between;  
+            align-items: center;  
+            flex-wrap: wrap;  
+            gap: 16px;  
+            margin-bottom: 12px;  
+        }  
+
+        .site-title {  
+            flex: 1;  
+            margin: 0;  
+        }  
+
+        .search-bar {  
+            display: flex;  
+            gap: 0;  
+            min-width: 200px;  
+        }  
+
+        .search-bar input {  
+            flex: 1;  
+            padding: 8px 12px;  
+            border: 1px solid var(--border);  
+            border-radius: 6px 0 0 6px;  
+            background: var(--bg);  
+            color: var(--text);  
+        }  
+
+        .search-bar button {  
+            padding: 8px 12px;  
+            background: var(--accent);  
+            color: white;  
+            border: none;  
+            border-radius: 0 6px 6px 0;  
+            cursor: pointer;  
+            transition: background 0.2s;  
+        }  
+
+        .search-bar button:hover {  
+            background: var(--accent-hover);  
+        }  
+
+        nav ul {  
+            display: flex;  
+            justify-content: center;  
+            gap: 24px;  
+            list-style: none;  
+            margin: 0;  
+            padding: 0;  
+            flex-wrap: wrap;  
+        }  
+
+        @media (max-width: 768px) {  
+            .title-search {  
+                flex-direction: column;  
+                align-items: stretch;  
+                gap: 8px;  
+            }  
+            
+            .site-title {  
+                text-align: center;  
+            }  
+            
+            .search-bar {  
+                min-width: auto;  
+                justify-content: center;  
+            }  
+            
+            nav ul {  
+                gap: 16px;  
+                justify-content: center;  
+            }  
+        }  
+
+        /* Container Grid (Default for Blog Pages) */
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 240px;  /* Main + sidebar */
+            gap: 32px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Full-Width for Forms (Admin-Like: No Sidebar, Full Stretch) */
+        .container.full-width {
+            display: block !important;  /* Simple block layout */
+            max-width: 1600px !important;  /* Wider max-width for forms */
+            width: 100% !important;
+            margin: 0 auto !important;
+            padding: 20px 40px !important;
+            gap: 0 !important;
+        }
+
+        .container.full-width main {
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .container.full-width aside {
+            display: none !important;  /* Hide sidebar */
+        }
+        
+        /* Auto full-width for form pages */
+        body:has(form[enctype="multipart/form-data"]) .container {
+            display: block !important;
+            max-width: 1600px !important;
+            width: 100% !important;
+            margin: 0 auto !important;
+            padding: 20px 40px !important;
+        }
+        
+        body:has(form[enctype="multipart/form-data"]) .container aside {
+            display: none !important;
+        }
+
+        /* CKEditor Styles (Wide/Tall) */
+        .ckeditor-large-box {
+            width: 100% !important;
+            min-height: 800px !important;
+            height: auto !important;
+            padding: 20px !important;
+            border: none !important;
+            background: transparent !important;
+            margin: 0 !important;
+            position: relative !important;
+            box-sizing: border-box !important;
+        }
+
+        /* Force CKEditor components to be tall */
+        .cke {
+            height: 750px !important;
+            min-height: 750px !important;
+        }
+
+        .cke_inner {
+            height: 720px !important;
+            min-height: 720px !important;
+        }
+
+        .cke_contents {
+            height: 650px !important;
+            min-height: 650px !important;
+        }
+
+        .cke_contents iframe {
+            width: 100% !important;
+            height: 650px !important;
+            min-height: 650px !important;
+        }
+
+        /* Textarea before CKEditor loads */
+        #id_content {
+            width: 100% !important;
+            min-height: 700px !important;
+            height: 700px !important;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .ckeditor-large-box {
+                background-color: var(--card-bg) !important;
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .container.full-width {
+                padding: 10px !important;
+            }
+            .ckeditor-large-box {
+                min-height: 400px !important;
+            }
+        }
+
+        /* Header Styles */
+        header {
+            background: var(--bg);
+            box-shadow: var(--shadow);
+            padding: 24px 0;
+            margin-bottom: 32px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .site-title a {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            max-width: 400px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .search-bar input::placeholder {
+            color: var(--text-light);
+        }
+
+        .search-bar button {
+            padding: 10px 16px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .search-bar button:hover {
+            background: var(--accent-hover);
+        }
+
+        nav ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            list-style: none;
+            align-items: center;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-light);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--accent);
+        }
+
+        nav form {
+            display: inline;
+        }
+
+        nav button[type="submit"] {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-weight: 500;
+            font-size: inherit;
+            font-family: inherit;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        nav button[type="submit"]:hover {
+            color: var(--accent);
+        }
+
+        main {
+            display: flex;
+            flex-direction: column;
+        }
+
+        aside {
+            padding: 20px;
+            background: var(--sidebar-bg);
+            border-radius: 12px;
+            align-self: flex-start;
+            position: sticky;
+            top: 100px;
+        }
+
+        aside h3 {
+            margin-bottom: 16px;
+            color: var(--text);
+            font-size: 1.1rem;
+        }
+
+        aside ul {
+            list-style: none;
+        }
+
+        aside li {
+            margin-bottom: 8px;
+        }
+
+        aside a {
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        aside a:hover {
+            color: var(--accent);
+        }
+
+        .post-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .post-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .post-card h2 a {
+            font-size: 1.6rem;
+            color: var(--text);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .post-card h2 a:hover {
+            color: var(--accent);
+        }
+
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 12px 0 16px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .post-excerpt {
+            color: var(--text);
+            margin-bottom: 16px;
+            line-height: 1.7;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eff6ff;
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            text-decoration: none;
+            margin: 2px 4px 2px 0;
+            transition: background 0.2s;
+        }
+
+        .tag:hover {
+            background: #dbeafe;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .tag {
+                background: #1e40af;
+                color: #bfdbfe;
+            }
+            .tag:hover {
+                background: #1d4ed8;
+            }
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .pagination a, .pagination span {
+            padding: 8px 14px;
+            text-decoration: none;
+            color: var(--text-light);
+            border-radius: 6px;
+            transition: all 0.2s;
+            border: 1px solid var(--border);
+        }
+
+        .pagination a:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .pagination .current {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        footer {
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            color: var(--text-light);
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                gap: 12px;
+            }
+            nav ul {
+                justify-content: center;
+                gap: 12px;
+            }
+            .post-card h2 a {
+                font-size: 1.4rem;
+            }
+            aside {
+                position: static;
+                width: 100%;
+                padding: 16px;
+            }
+        }
+
+        /* Post Images */
+        .post-thumbnail img,
+        .post-card img {
+            max-width: 100%;
+            height: auto;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 16px auto;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .post-thumbnail {
+            overflow: hidden;
+            border-radius: 12px 12px 0 0;
+            margin: -24px -24px 16px -24px;
+        }
+
+        .post-thumbnail img {
+            height: 200px;
+            width: 100%;
+        }
+
+        .post-card:hover .post-thumbnail img {
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .post-thumbnail img {
+                height: 150px;
+            }
+            
+            .post-thumbnail {
+                margin: -20px -20px 12px -20px;
+            }
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .post-thumbnail img {
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            }
+        }
+
+        .post-content img {
+            max-height: 500px;
+            object-fit: contain;
+            margin: 24px auto;
+        }
+    </style>
+</head>
+
+<body>
+    <header>  
+        <div class="header-content">  
+            <div class="title-search">  
+                <h1 class="site-title">  
+                    <a href="{% url 'homepage' %}">My Learning Blog</a>  
+                </h1>  
+                <form method="get" action="{% url 'search_posts' %}" class="search-bar" aria-label="Search posts">  
+                    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search posts..." aria-label="Search query">  
+                    <button type="submit" aria-label="Submit search">🔍</button>  
+                </form>  
+            </div>  
+            <nav aria-label="Main navigation">  
+                <ul>  
+                    <li><a href="{% url 'homepage' %}">Home</a></li>  
+                    <li><a href="{% url 'about' %}">About</a></li>  
+                    <li><a href="{% url 'contact' %}">Contact</a></li>  
+                    {% if user.is_authenticated %}  
+                        <li><a href="{% url 'submit_post' %}">Submit Post</a></li>  
+                        <li><a href="{% url 'logout' %}">Logout</a></li>  
+                    {% else %}  
+                        <li><a href="{% url 'login' %}">Login</a></li>  
+                        <li><a href="{% url 'register' %}">Sign Up</a></li>  
+                    {% endif %}  
+                    {% if user.is_staff %}  
+                        <li><a href="{% url 'admin:blog_post_add' %}">Write New Post</a></li>  
+                    {% endif %}  
+                </ul>  
+            </nav>  
+        </div>  
+    </header>  
+
+    <div class="container{% if full_width %} full-width{% endif %}">  <!-- Conditional full-width -->
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+
+        <aside>
+            <h3>Categories</h3>
+            <ul>
+                {% if all_categories %}
+                    {% for cat in all_categories %}
+                    <li><a href="{% url 'category_posts' slug=cat.slug %}">{{ cat.name }}</a></li>
+                    {% endfor %}
+                {% else %}
+                    <li><em>No categories</em></li>
+                {% endif %}
+            </ul>
+        </aside>
+    </div>
+
+    <footer>
+        {% block footer %}
+            <p>&copy; 2025 My Learning Blog. All rights reserved.</p>
+        {% endblock %}
+    </footer>
+</body>
+</html>
